@@ -1,0 +1,13 @@
+# Virtual environments
+.dvenv/
+.venv/
+dl_env/
+venv/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*.pyo
+
+# macOS metadata
+.DS_Store

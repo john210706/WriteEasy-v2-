@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description"
+        content="WriteEasy — A fun, interactive app to help children practice writing letters with a smart pen">
+    <title>WriteEasy — Learn to Write!</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>">
+</head>
+
+<body>
+    <div id="app">
+
+        <!-- ============ FLOATING STARS BACKGROUND ============ -->
+        <div class="floating-stars" id="floatingStars"></div>
+
+        <!-- ============ WELCOME SCREEN ============ -->
+        <div class="screen active" id="welcome-screen">
+            <div class="welcome-mascot" id="mascot">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Cute Pencil Mascot -->
+                    <defs>
+                        <linearGradient id="pencilBody" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#FFD93D" />
+                            <stop offset="100%" style="stop-color:#F4C430" />
+                        </linearGradient>
+                        <linearGradient id="pencilTip" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#FFE4B5" />
+                            <stop offset="100%" style="stop-color:#DEB887" />
+                        </linearGradient>
+                    </defs>
+                    <!-- Body -->
+                    <rect x="70" y="30" width="60" height="110" rx="8" fill="url(#pencilBody)" stroke="#E6B800"
+                        stroke-width="2" />
+                    <!-- Tip -->
+                    <polygon points="70,140 130,140 100,180" fill="url(#pencilTip)" stroke="#C9A96E" stroke-width="2" />
+                    <polygon points="90,165 110,165 100,180" fill="#333" />
+                    <!-- Eraser -->
+                    <rect x="70" y="20" width="60" height="18" rx="6" fill="#FF6B9D" stroke="#E55A86"
+                        stroke-width="2" />
+                    <!-- Face -->
+                    <circle cx="87" cy="80" r="6" fill="#333" />
+                    <circle cx="113" cy="80" r="6" fill="#333" />
+                    <circle cx="89" cy="78" r="2" fill="white" />
+                    <circle cx="115" cy="78" r="2" fill="white" />
+                    <!-- Smile -->
+                    <path d="M 88 95 Q 100 110 112 95" fill="none" stroke="#333" stroke-width="3"
+                        stroke-linecap="round" />
+                    <!-- Blush -->
+                    <ellipse cx="78" cy="92" rx="8" ry="5" fill="#FFB6C1" opacity="0.6" />
+                    <ellipse cx="122" cy="92" rx="8" ry="5" fill="#FFB6C1" opacity="0.6" />
+                    <!-- Band -->
+                    <rect x="70" y="115" width="60" height="12" rx="2" fill="#333" opacity="0.15" />
+                </svg>
+            </div>
+            <h1 class="welcome-title">WriteEasy</h1>
+            <p class="welcome-subtitle">Let's have fun learning to write letters together! ✨</p>
+            <button class="btn btn-primary btn-large" id="start-btn" onclick="navigateTo('home')">
+                Let's Go! 🚀
+            </button>
+        </div>
+
+        <!-- ============ HOME SCREEN ============ -->
+        <div class="screen" id="home-screen">
+            <div class="top-bar">
+                <h2 class="top-bar-title">WriteEasy</h2>
+                <button class="profile-pill" id="active-profile-pill" onclick="navigateTo('profiles')" aria-label="Change child profile">
+                    <span id="active-profile-avatar">🙂</span>
+                    <span id="active-profile-name">My Profile</span>
+                </button>
+                <div class="star-counter" id="total-stars">
+                    <span class="star-icon">⭐</span>
+                    <span id="star-count">0</span>
+                </div>
+            </div>
+
+            <div class="wifi-status" id="wifi-status" onclick="showWiFiModal()">
+                <span class="wifi-dot"></span>
+                <span id="wifi-text">Tap to connect sensor</span>
+                <span style="margin-left: auto; font-size: 1.2rem;">📡</span>
+            </div>
+
+            <!-- MODE TOGGLE -->
+            <div class="mode-toggle" id="mode-toggle">
+                <button class="mode-btn active" id="mode-free" onclick="setMode('free')">
+                    <span class="mode-icon">✨</span>
+                    <span>Free Write</span>
+                </button>
+                <button class="mode-btn" id="mode-practice" onclick="setMode('practice')">
+                    <span class="mode-icon">🎯</span>
+                    <span>Practice</span>
+                </button>
+            </div>
+
+            <!-- FREE WRITE: Big start button -->
+            <div id="free-write-section">
+                <div class="free-write-card" onclick="startFreeWrite()">
+                    <div class="free-write-icon">✏️</div>
+                    <h3>Start Writing!</h3>
+                    <p>Write any letter and I'll figure out what it is!</p>
+                    <button class="btn btn-primary btn-large" style="margin-top: 16px;">
+                        Write Now 🚀
+                    </button>
+                </div>
+            </div>
+
+            <!-- PRACTICE: Letter grid (hidden by default) -->
+            <div id="practice-section" class="hidden">
+                <h3 class="section-title">🎯 Pick a Letter to Practice</h3>
+                <div class="letter-grid" id="letter-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- PROGRESS SUMMARY -->
+            <h3 class="section-title">📊 Your Letters</h3>
+            <div class="letter-grid letter-grid-mini" id="letter-progress-grid">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Bottom Navigation -->
+            <nav class="bottom-nav" id="bottom-nav">
+                <button class="nav-item active" onclick="navigateTo('home')" id="nav-home">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-label">Home</span>
+                </button>
+                <button class="nav-item" onclick="navigateTo('progress')" id="nav-progress">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Progress</span>
+                </button>
+                <button class="nav-item" onclick="navigateTo('settings')" id="nav-settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-label">Settings</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- ============ PRACTICE SCREEN (Free Write + Practice) ============ -->
+        <div class="screen" id="practice-screen">
+            <div class="top-bar">
+                <button class="btn btn-icon" onclick="navigateTo('home')">←</button>
+                <h2 class="top-bar-title" id="practice-title">Write a Letter</h2>
+                <div class="star-counter">
+                    <span class="star-icon">⭐</span>
+                    <span id="practice-star-count">0</span>
+                </div>
+            </div>
+
+            <!-- Target letter (only in Practice mode) -->
+            <div class="practice-header" id="practice-header-target" style="display:none;">
+                <div class="practice-letter-display" id="practice-letter">A</div>
+                <p class="practice-instruction" id="practice-instruction-target">
+                    Write the letter "A" with your pen! ✏️
+                </p>
+            </div>
+
+            <!-- Free write instruction (only in Free Write mode) -->
+            <div class="practice-header" id="practice-header-free">
+                <div class="free-write-hero">
+                    <span class="free-write-hero-emoji">🖊️</span>
+                </div>
+                <p class="practice-instruction" id="practice-instruction-free">
+                    Write any letter with your pen! I'll guess what it is! ✨
+                </p>
+            </div>
+
+            <div class="writing-area" id="writing-area">
+                <canvas class="writing-canvas" id="writing-canvas"></canvas>
+                <div class="motion-dot" id="motion-dot"></div>
+                <div class="writing-area-label">
+                    <span>✏️</span>
+                    <span id="writing-status">Draw here or use your smart pen</span>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="clearCanvas()">
+                    🗑️ Clear
+                </button>
+                <button class="btn btn-primary" onclick="submitLetter()">
+                    🔍 Check!
+                </button>
+            </div>
+        </div>
+
+        <!-- ============ RESULT SCREEN ============ -->
+        <div class="screen" id="result-screen">
+            <div class="result-animation" id="result-icon"></div>
+
+            <!-- Recognized Letter Display -->
+            <div class="recognized-letter-container" id="recognized-letter-container">
+                <p class="recognized-label">I think you wrote...</p>
+                <div class="recognized-letter" id="recognized-letter">A</div>
+            </div>
+
+            <!-- Confidence Meter -->
+            <div class="confidence-section" id="confidence-section">
+                <div class="confidence-label">
+                    <span>Confidence</span>
+                    <span class="confidence-value" id="confidence-value">92%</span>
+                </div>
+                <div class="confidence-bar-bg">
+                    <div class="confidence-bar-fill" id="confidence-bar-fill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <h2 class="result-message" id="result-title"></h2>
+            <p class="result-detail" id="result-detail"></p>
+            <div class="result-stars" id="result-stars"></div>
+
+            <!-- Top predictions (shows other guesses) -->
+            <div class="predictions-list" id="predictions-list">
+                <!-- Populated by JS -->
+            </div>
+
+            <div class="result-buttons">
+                <button class="btn btn-primary btn-large" id="result-next-btn"></button>
+                <button class="btn btn-icon" style="width: auto; padding: 12px 24px; font-size: 0.95rem;"
+                    onclick="navigateTo('home')">
+                    🏠 Home
+                </button>
+            </div>
+        </div>
+
+        <!-- ============ PROGRESS SCREEN ============ -->
+        <div class="screen" id="progress-screen">
+            <div class="top-bar">
+                <h2 class="top-bar-title">Your Progress</h2>
+                <div class="star-counter">
+                    <span class="star-icon">⭐</span>
+                    <span id="progress-star-count">0</span>
+                </div>
+            </div>
+
+            <div class="progress-header">
+                <div class="progress-circle">
+                    <svg viewBox="0 0 120 120">
+                        <defs>
+                            <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#6C63FF" />
+                                <stop offset="100%" style="stop-color:#FF6B9D" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="bg-circle" cx="60" cy="60" r="52" />
+                        <circle class="fg-circle" id="progress-arc" cx="60" cy="60" r="52" stroke-dasharray="326.7"
+                            stroke-dashoffset="326.7" />
+                    </svg>
+                    <span class="progress-percentage" id="progress-pct">0%</span>
+                </div>
+            </div>
+
+            <div class="progress-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-mastered">0</div>
+                    <div class="stat-label">Mastered</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-practicing">0</div>
+                    <div class="stat-label">Practicing</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-sessions">0</div>
+                    <div class="stat-label">Sessions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-accuracy">0%</div>
+                    <div class="stat-label">Accuracy</div>
+                </div>
+            </div>
+
+            <div class="progress-profile-card" id="progress-profile-card"></div>
+
+            <div class="history-section">
+                <div class="section-heading-row">
+                    <h3 class="section-title">📝 Recent practice</h3>
+                    <span class="history-caption" id="history-caption">Saved on this device</span>
+                </div>
+                <div class="history-list" id="history-list"></div>
+            </div>
+
+            <h3 class="section-title">🏆 Achievements</h3>
+            <div class="achievement-list" id="achievement-list">
+                <!-- Populated by JS -->
+            </div>
+
+            <nav class="bottom-nav">
+                <button class="nav-item" onclick="navigateTo('home')" id="nav-home-2">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-label">Home</span>
+                </button>
+                <button class="nav-item active" onclick="navigateTo('progress')" id="nav-progress-2">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Progress</span>
+                </button>
+                <button class="nav-item" onclick="navigateTo('settings')" id="nav-settings-2">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-label">Settings</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- ============ CHILD PROFILES SCREEN ============ -->
+        <div class="screen" id="profiles-screen">
+            <div class="top-bar">
+                <button class="btn btn-icon" onclick="navigateTo('home')">←</button>
+                <h2 class="top-bar-title">Child profiles</h2>
+                <span class="top-bar-spacer"></span>
+            </div>
+
+            <div class="profiles-intro">
+                <div class="profiles-intro-icon">🌈</div>
+                <h3>Who is learning today?</h3>
+                <p>Create a profile for each child. Their practice and progress stay separate.</p>
+            </div>
+
+            <div class="profile-list" id="profiles-list"></div>
+
+            <form class="add-profile-card" id="add-profile-form" onsubmit="createProfile(event)">
+                <h3>Add a child</h3>
+                <label for="profile-name-input">Name</label>
+                <input id="profile-name-input" type="text" maxlength="24" placeholder="e.g. Maya" required>
+                <label for="profile-grade-input">Grade or level <span>(optional)</span></label>
+                <input id="profile-grade-input" type="text" maxlength="24" placeholder="e.g. Grade 2">
+                <label>Choose an avatar</label>
+                <div class="avatar-picker" id="avatar-picker">
+                    <button type="button" class="avatar-choice selected" data-avatar="🙂">🙂</button>
+                    <button type="button" class="avatar-choice" data-avatar="🦊">🦊</button>
+                    <button type="button" class="avatar-choice" data-avatar="🐼">🐼</button>
+                    <button type="button" class="avatar-choice" data-avatar="🦄">🦄</button>
+                    <button type="button" class="avatar-choice" data-avatar="🐸">🐸</button>
+                </div>
+                <button class="btn btn-primary" type="submit">➕ Create profile</button>
+            </form>
+        </div>
+
+        <!-- ============ SETTINGS SCREEN ============ -->
+        <div class="screen" id="settings-screen">
+            <div class="top-bar">
+                <h2 class="top-bar-title">Settings</h2>
+                <div class="star-counter">
+                    <span class="star-icon">⭐</span>
+                    <span id="settings-star-count">0</span>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="achievement-card" onclick="showWiFiModal()">
+                    <div class="achievement-icon" style="background: linear-gradient(135deg, #E3F2FD, #BBDEFB);">📡
+                    </div>
+                    <div class="achievement-info">
+                        <h4>ESP32 Sensor Connection</h4>
+                        <p id="settings-wifi-status">Not connected</p>
+                    </div>
+                </div>
+
+                <div class="achievement-card" onclick="toggleSound()">
+                    <div class="achievement-icon" style="background: linear-gradient(135deg, #FFF3E0, #FFE0B2);">🔊
+                    </div>
+                    <div class="achievement-info">
+                        <h4>Voice Feedback</h4>
+                        <p id="sound-status">Enabled</p>
+                    </div>
+                </div>
+
+                <div class="achievement-card" onclick="resetProgress()">
+                    <div class="achievement-icon" style="background: linear-gradient(135deg, #FFEBEE, #FFCDD2);">🔄
+                    </div>
+                    <div class="achievement-info">
+                        <h4>Reset Progress</h4>
+                        <p>Start fresh</p>
+                    </div>
+                </div>
+
+                <div class="achievement-card">
+                    <div class="achievement-icon" style="background: linear-gradient(135deg, #E8F5E9, #C8E6C9);">ℹ️
+                    </div>
+                    <div class="achievement-info">
+                        <h4>About WriteEasy</h4>
+                        <p>v2.0.0 — AI-powered handwriting recognition</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="bottom-nav">
+                <button class="nav-item" onclick="navigateTo('home')" id="nav-home-3">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-label">Home</span>
+                </button>
+                <button class="nav-item" onclick="navigateTo('progress')" id="nav-progress-3">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Progress</span>
+                </button>
+                <button class="nav-item active" onclick="navigateTo('settings')" id="nav-settings-3">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-label">Settings</span>
+                </button>
+            </nav>
+        </div>
+
+       <div class="modal-overlay hidden" id="wifi-modal">
+            <div class="modal-content">
+                <div class="modal-icon">📡</div>
+                <h3 class="modal-title">Connect Sensor</h3>
+                <p class="modal-text" id="wifi-modal-text">
+                    Enter the IP address of your ESP32 on the WiFi network.
+                </p>
+                <input type="text" id="wifi-ip-input" 
+                    placeholder="e.g. 10.135.66.24"
+                    inputmode="decimal"
+                    autocorrect="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    style="width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #6C63FF; border-radius: 12px; font-size: 1.1rem; text-align: center; outline: none;">
+                
+                <div class="modal-buttons">
+                    <button class="btn btn-primary" id="wifi-connect-btn" onclick="connectSensorIP()">
+                        🔗 Connect
+                    </button>
+                    <button class="btn btn-icon" style="width: auto; padding: 10px 20px; font-size: 0.9rem;"
+                        onclick="closeWiFiModal()">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="confetti-container" id="confetti-container"></div>
+
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs/dist/tf.min.js"></script>
+
+    <!-- Set the production Flask API URL in config.js before deploying. -->
+    <script src="config.js"></script>
+    
+    <script src="wifi.js"></script>
+    
+    <script src="app.js"></script>
+</body>
+</html>
